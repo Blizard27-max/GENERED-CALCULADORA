@@ -1,0 +1,930 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>GENERED - Calculadora Comparativa de Energía</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: linear-gradient(135deg, #eafcfb 0%, #eef0fb 100%);
+    padding: 24px 16px;
+  }
+  .top-header {
+    max-width: 1000px;
+    margin: 0 auto 22px;
+    background: linear-gradient(90deg, #1de4d6 0%, #2a1b8c 100%);
+    border-radius: 16px;
+    padding: 18px 24px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    box-shadow: 0 10px 30px rgba(42, 27, 140, 0.15);
+  }
+  .logo { width: 46px; height: 46px; flex-shrink: 0; }
+  .top-header h1 { color: #ffffff; font-size: 17px; letter-spacing: 2px; margin: 0; font-weight: 700; }
+  .top-header p { color: #c9f9f4; font-size: 11px; margin: 2px 0 0; letter-spacing: 0.5px; }
+  .wrapper { max-width: 1000px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  @media (max-width: 820px) { .wrapper { grid-template-columns: 1fr; } }
+  .card { background: #ffffff; border-radius: 16px; box-shadow: 0 10px 30px rgba(42, 27, 140, 0.12); overflow: hidden; border: 2px solid #2be0d8; }
+  .card-header { background: #2a1b8c; padding: 12px 20px; }
+  .card-header h2 { color: #fff; font-size: 14px; letter-spacing: 1px; margin: 0; font-weight: 700; }
+  .body { padding: 20px; }
+  .field { margin-bottom: 14px; }
+  label { display: block; font-size: 12.5px; font-weight: 600; color: #2a1b8c; margin-bottom: 5px; }
+  input, select { width: 100%; padding: 9px 11px; border-radius: 8px; border: 1.5px solid #b9e9e6; font-size: 14px; color: #222; background: #f7fdfd; outline: none; }
+  input:focus, select:focus { border-color: #1de4d6; }
+
+  .pdf-box {
+    background: #fff8ec;
+    border: 1.5px dashed #e0b96b;
+    border-radius: 10px;
+    padding: 12px 14px;
+    margin-bottom: 16px;
+  }
+  .pdf-title { font-size: 12px; font-weight: 700; color: #8a5a00; margin-bottom: 8px; letter-spacing: 0.5px; }
+  .pdf-row { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; }
+  .pdf-row input[type="file"] {
+    flex: 1;
+    font-size: 11.5px;
+    padding: 6px 8px;
+    background: #fffdf8;
+    border: 1.5px solid #e9d4a8;
+  }
+  .btn-pdf {
+    padding: 9px 12px;
+    border: none;
+    border-radius: 8px;
+    background: #e0b96b;
+    color: #4a3400;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .btn-pdf:hover { opacity: 0.9; }
+  .btn-pdf:disabled { opacity: 0.5; cursor: not-allowed; }
+  .pdf-status { font-size: 11px; color: #8a5a00; margin-bottom: 8px; min-height: 14px; white-space: pre-line; }
+  .pdf-badge { display: inline-block; font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 6px; margin-bottom: 6px; letter-spacing: 0.3px; }
+  .pdf-badge.digital { background: #d9f4e8; color: #0e7a4a; }
+  .pdf-badge.escaneado { background: #fde3d3; color: #a14b00; }
+  .pdf-fields { display: none; }
+  .pdf-fields.show { display: block; }
+  .pdf-fields .field { margin-bottom: 8px; }
+  .pdf-fields label { font-size: 11px; margin-bottom: 3px; }
+  .pdf-fields input { padding: 7px 9px; font-size: 12.5px; background: #fffdf8; }
+  .pdf-fields-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 8px; }
+  .pdf-fields-grid .field { margin-bottom: 8px; }
+  .pdf-section-label { font-size: 10.5px; font-weight: 700; color: #a17400; letter-spacing: 0.5px; margin: 10px 0 4px; text-transform: uppercase; }
+  .btn-apply {
+    width: 100%;
+    padding: 8px;
+    margin-top: 4px;
+    border: none;
+    border-radius: 8px;
+    background: #2a1b8c;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .btn-apply:hover { opacity: 0.9; }
+
+  .months-box { background: #f7fdfd; border: 1.5px solid #d3f4f1; border-radius: 10px; padding: 12px 14px; margin-bottom: 14px; }
+  .months-title { font-size: 12px; font-weight: 700; color: #2a1b8c; margin-bottom: 8px; letter-spacing: 0.5px; }
+  .months-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px 8px; }
+  .month-item label { font-size: 10.5px; color: #4a4f70; margin-bottom: 2px; font-weight: 500; }
+  .month-item input { padding: 6px 7px; font-size: 12.5px; }
+  .months-total { display: flex; justify-content: space-between; font-size: 12px; color: #2a1b8c; font-weight: 600; margin-top: 8px; border-top: 1px solid #d3f4f1; padding-top: 8px; }
+  .ref-row { display: flex; gap: 8px; align-items: flex-end; margin-top: 10px; }
+  .ref-row .field { flex: 1; margin-bottom: 0; }
+  .btn-mini { padding: 9px 12px; border: none; border-radius: 8px; background: #1de4d6; color: #103b38; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+  .btn-mini:hover { opacity: 0.9; }
+
+  .btn { width: 100%; padding: 12px; margin-top: 6px; border: none; border-radius: 10px; background: linear-gradient(90deg, #1de4d6, #2a1b8c); color: #fff; font-size: 14.5px; font-weight: 700; letter-spacing: 0.5px; cursor: pointer; }
+  .btn:hover { opacity: 0.9; }
+
+  .result { margin-top: 16px; background: #f2fbfa; border: 1.5px solid #1de4d6; border-radius: 10px; padding: 14px; text-align: center; display: none; }
+  .result.show { display: block; }
+  .result .report-barra { font-size: 11.5px; color: #2a1b8c; font-weight: 700; margin-bottom: 8px; letter-spacing: 0.3px; display: none; }
+  .result .label { font-size: 11px; color: #2a1b8c; font-weight: 600; letter-spacing: 1px; }
+  .result .value { font-size: 23px; color: #2a1b8c; font-weight: 800; margin-top: 4px; }
+  .result .unit { font-size: 12px; color: #4a4f70; }
+
+  .comparison { max-width: 1000px; margin: 20px auto 0; background: #ffffff; border: 2px solid #2a1b8c; border-radius: 14px; padding: 16px 22px; display: none; align-items: center; justify-content: space-around; flex-wrap: wrap; gap: 10px; }
+  .comparison.show { display: flex; }
+  .comparison .diff-label { font-size: 12px; color: #6f74a0; }
+  .comparison .diff-value { font-size: 20px; font-weight: 800; color: #2a1b8c; }
+
+  .footer { text-align: center; padding: 10px 0 4px; font-size: 10.5px; color: #6f74a0; }
+</style>
+</head>
+<body>
+
+  <div class="top-header">
+    <svg class="logo" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="50" cy="50" r="46" fill="none" stroke="#ffffff" stroke-width="4"/>
+      <path d="M55 8 L28 55 L46 55 L40 92 L74 42 L54 42 Z" fill="#ffffff"/>
+    </svg>
+    <div>
+      <h1>GENERED</h1>
+      <p>Empresa Multienergética · El futuro energético a tu alcance · Comparativa de energía</p>
+    </div>
+  </div>
+
+  <div class="wrapper">
+
+    <!-- CALCULADORA 1 -->
+    <div class="card">
+      <div class="card-header"><h2>CALCULADORA 1</h2></div>
+      <div class="body">
+
+        <div class="pdf-box">
+          <div class="pdf-title">ANALIZAR CONTRATO PDF (CLIENTE LIBRE)</div>
+          <div class="pdf-row">
+            <input type="file" id="pdfFile-1" accept="application/pdf">
+            <button class="btn-pdf" id="pdfBtn-1" onclick="analizarPDF(1)">Analizar</button>
+          </div>
+          <div class="pdf-status" id="pdfStatus-1"></div>
+          <div class="pdf-fields" id="pdfFields-1">
+
+            <div class="pdf-section-label">Partes del contrato</div>
+            <div class="field">
+              <label>Empresa generadora / distribuidora</label>
+              <input type="text" id="pdfGenerador-1" placeholder="Ej. Statkraft Perú S.A.">
+            </div>
+            <div class="field">
+              <label>Cliente libre</label>
+              <input type="text" id="pdfCliente-1" placeholder="Nombre de la empresa cliente">
+            </div>
+
+            <div class="pdf-section-label">Punto de suministro</div>
+            <div class="pdf-fields-grid">
+              <div class="field">
+                <label>Punto de suministro</label>
+                <input type="text" id="pdfPS-1">
+              </div>
+              <div class="field">
+                <label>Tensión (kV)</label>
+                <input type="text" id="pdfTension-1">
+              </div>
+            </div>
+            <div class="field">
+              <label>Ubicación</label>
+              <input type="text" id="pdfUbicacion-1">
+            </div>
+            <div class="field">
+              <label>BRG (barra conectada)</label>
+              <input type="text" id="pdfBarra-1">
+            </div>
+
+            <div class="pdf-section-label">Potencia y energía</div>
+            <div class="pdf-fields-grid">
+              <div class="field">
+                <label>Potencia contratada HP (kW)</label>
+                <input type="text" id="pdfPotHP-1">
+              </div>
+              <div class="field">
+                <label>Potencia contratada HFP (kW)</label>
+                <input type="text" id="pdfPotHFP-1">
+              </div>
+            </div>
+            <div class="field">
+              <label>Precio potencia (S/./kW-mes)</label>
+              <input type="text" id="pdfPrecioPot-1">
+            </div>
+            <div class="field">
+              <label>Nota sobre regulación del precio de potencia</label>
+              <input type="text" id="pdfNotaReg-1" placeholder="Ej. Regulado por Osinergmin (TB)">
+            </div>
+            <div class="pdf-fields-grid">
+              <div class="field">
+                <label>Energía activa HP (USD/MWh)</label>
+                <input type="text" id="pdfPrecioHP-1">
+              </div>
+              <div class="field">
+                <label>Energía activa HFP (USD/MWh)</label>
+                <input type="text" id="pdfPrecioHFP-1">
+              </div>
+            </div>
+            <div class="field">
+              <label>Tipo de cambio USD → S/ (para convertir energía)</label>
+              <input type="number" id="pdfTC-1" value="3.75" step="0.01" min="0">
+            </div>
+            <div class="field">
+              <label>Potencia a usar en la calculadora</label>
+              <select id="pdfUsarPot-1">
+                <option value="HP">HP (horas punta)</option>
+                <option value="HFP">HFP (horas fuera de punta)</option>
+              </select>
+            </div>
+            <button class="btn-apply" onclick="aplicarPDF(1)">Aplicar a la calculadora</button>
+          </div>
+        </div>
+
+        <div class="months-box">
+          <div class="months-title">ENERGÍA MENSUAL (kWh) - ÚLTIMOS 12 MESES</div>
+          <div class="months-grid" id="months-1"></div>
+          <div class="months-total">
+            <span>Total 12 meses:</span>
+            <span id="totalAnual-1">0</span>
+          </div>
+          <div class="ref-row">
+            <div class="field">
+              <label>Mes de referencia</label>
+              <select id="mesRef-1"></select>
+            </div>
+            <button class="btn-mini" onclick="calcularFactor(1)">Obtener factor</button>
+          </div>
+        </div>
+
+        <input type="hidden" id="barra-1" value="">
+
+        <div class="field">
+          <label>Potencia contratada (kW)</label>
+          <input type="number" id="potencia-1" placeholder="Ej. 50" step="0.01" min="0">
+        </div>
+        <div class="field">
+          <label>Factor de carga</label>
+          <input type="number" id="factor-1" placeholder="Se calcula arriba o ingresa manual" step="0.0001" min="0">
+        </div>
+        <div class="field">
+          <label>Horas al día</label>
+          <input type="number" id="horas-1" placeholder="1 a 24" step="1" min="1" max="24">
+        </div>
+        <div class="field">
+          <label>Días al mes</label>
+          <select id="dias-1">
+            <option value="28">28 días</option>
+            <option value="29">29 días</option>
+            <option value="30" selected>30 días</option>
+            <option value="31">31 días</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Meses al año</label>
+          <input type="number" id="meses-1" step="1" min="1" max="12" value="12">
+        </div>
+
+        <button class="btn" onclick="calcular(1)">Calcular energía</button>
+
+        <div class="result" id="resultBox-1">
+          <div class="report-barra" id="barraReport-1"></div>
+          <div class="label">ENERGÍA TOTAL ESTIMADA</div>
+          <div class="value" id="resultValue-1">0</div>
+          <div class="unit">kWh</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CALCULADORA 2 -->
+    <div class="card">
+      <div class="card-header"><h2>CALCULADORA 2</h2></div>
+      <div class="body">
+
+        <div class="pdf-box">
+          <div class="pdf-title">ANALIZAR CONTRATO PDF (CLIENTE LIBRE)</div>
+          <div class="pdf-row">
+            <input type="file" id="pdfFile-2" accept="application/pdf">
+            <button class="btn-pdf" id="pdfBtn-2" onclick="analizarPDF(2)">Analizar</button>
+          </div>
+          <div class="pdf-status" id="pdfStatus-2"></div>
+          <div class="pdf-fields" id="pdfFields-2">
+
+            <div class="pdf-section-label">Partes del contrato</div>
+            <div class="field">
+              <label>Empresa generadora / distribuidora</label>
+              <input type="text" id="pdfGenerador-2" placeholder="Ej. Statkraft Perú S.A.">
+            </div>
+            <div class="field">
+              <label>Cliente libre</label>
+              <input type="text" id="pdfCliente-2" placeholder="Nombre de la empresa cliente">
+            </div>
+
+            <div class="pdf-section-label">Punto de suministro</div>
+            <div class="pdf-fields-grid">
+              <div class="field">
+                <label>Punto de suministro</label>
+                <input type="text" id="pdfPS-2">
+              </div>
+              <div class="field">
+                <label>Tensión (kV)</label>
+                <input type="text" id="pdfTension-2">
+              </div>
+            </div>
+            <div class="field">
+              <label>Ubicación</label>
+              <input type="text" id="pdfUbicacion-2">
+            </div>
+            <div class="field">
+              <label>BRG (barra conectada)</label>
+              <input type="text" id="pdfBarra-2">
+            </div>
+
+            <div class="pdf-section-label">Potencia y energía</div>
+            <div class="pdf-fields-grid">
+              <div class="field">
+                <label>Potencia contratada HP (kW)</label>
+                <input type="text" id="pdfPotHP-2">
+              </div>
+              <div class="field">
+                <label>Potencia contratada HFP (kW)</label>
+                <input type="text" id="pdfPotHFP-2">
+              </div>
+            </div>
+            <div class="field">
+              <label>Precio potencia (S/./kW-mes)</label>
+              <input type="text" id="pdfPrecioPot-2">
+            </div>
+            <div class="field">
+              <label>Nota sobre regulación del precio de potencia</label>
+              <input type="text" id="pdfNotaReg-2" placeholder="Ej. Regulado por Osinergmin (TB)">
+            </div>
+            <div class="pdf-fields-grid">
+              <div class="field">
+                <label>Energía activa HP (USD/MWh)</label>
+                <input type="text" id="pdfPrecioHP-2">
+              </div>
+              <div class="field">
+                <label>Energía activa HFP (USD/MWh)</label>
+                <input type="text" id="pdfPrecioHFP-2">
+              </div>
+            </div>
+            <div class="field">
+              <label>Tipo de cambio USD → S/ (para convertir energía)</label>
+              <input type="number" id="pdfTC-2" value="3.75" step="0.01" min="0">
+            </div>
+            <div class="field">
+              <label>Potencia a usar en la calculadora</label>
+              <select id="pdfUsarPot-2">
+                <option value="HP">HP (horas punta)</option>
+                <option value="HFP">HFP (horas fuera de punta)</option>
+              </select>
+            </div>
+            <button class="btn-apply" onclick="aplicarPDF(2)">Aplicar a la calculadora</button>
+          </div>
+        </div>
+
+        <div class="months-box">
+          <div class="months-title">ENERGÍA MENSUAL (kWh) - ÚLTIMOS 12 MESES</div>
+          <div class="months-grid" id="months-2"></div>
+          <div class="months-total">
+            <span>Total 12 meses:</span>
+            <span id="totalAnual-2">0</span>
+          </div>
+          <div class="ref-row">
+            <div class="field">
+              <label>Mes de referencia</label>
+              <select id="mesRef-2"></select>
+            </div>
+            <button class="btn-mini" onclick="calcularFactor(2)">Obtener factor</button>
+          </div>
+        </div>
+
+        <input type="hidden" id="barra-2" value="">
+
+        <div class="field">
+          <label>Potencia contratada (kW)</label>
+          <input type="number" id="potencia-2" placeholder="Ej. 50" step="0.01" min="0">
+        </div>
+        <div class="field">
+          <label>Factor de carga</label>
+          <input type="number" id="factor-2" placeholder="Se calcula arriba o ingresa manual" step="0.0001" min="0">
+        </div>
+        <div class="field">
+          <label>Horas al día</label>
+          <input type="number" id="horas-2" placeholder="1 a 24" step="1" min="1" max="24">
+        </div>
+        <div class="field">
+          <label>Días al mes</label>
+          <select id="dias-2">
+            <option value="28">28 días</option>
+            <option value="29">29 días</option>
+            <option value="30" selected>30 días</option>
+            <option value="31">31 días</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Meses al año</label>
+          <input type="number" id="meses-2" step="1" min="1" max="12" value="12">
+        </div>
+
+        <button class="btn" onclick="calcular(2)">Calcular energía</button>
+
+        <div class="result" id="resultBox-2">
+          <div class="report-barra" id="barraReport-2"></div>
+          <div class="label">ENERGÍA TOTAL ESTIMADA</div>
+          <div class="value" id="resultValue-2">0</div>
+          <div class="unit">kWh</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="comparison" id="comparisonBox">
+    <div>
+      <div class="diff-label">Calculadora 1</div>
+      <div class="diff-value" id="cmp1">0 kWh</div>
+    </div>
+    <div>
+      <div class="diff-label">Calculadora 2</div>
+      <div class="diff-value" id="cmp2">0 kWh</div>
+    </div>
+    <div>
+      <div class="diff-label">Diferencia</div>
+      <div class="diff-value" id="cmpDiff">0 kWh</div>
+    </div>
+  </div>
+
+  <div class="footer">RUC 20610150340 · GENERED</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script>
+if (window['pdfjsLib']) {
+  pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+}
+
+const MESES = ["Ene","Feb","Mar","Abr","May","Jun","Jul","Ago","Sep","Oct","Nov","Dic"];
+let resultados = { 1: null, 2: null };
+
+// Campos que el analizador intenta llenar. Se usa también para medir
+// qué tan "completo" quedó un análisis (para decidir si conviene reforzar con IA visual).
+const CAMPOS_CONTRATO = [
+  'puntoSuministro', 'ubicacion', 'tension', 'barra',
+  'potHP', 'potHFP', 'precioPotencia', 'notaRegulacion',
+  'precioEnergiaHP', 'precioEnergiaHFP', 'generadora', 'clienteLibre'
+];
+
+function initMonths(id) {
+  const grid = document.getElementById('months-' + id);
+  const select = document.getElementById('mesRef-' + id);
+  MESES.forEach((m, i) => {
+    const div = document.createElement('div');
+    div.className = 'month-item';
+    div.innerHTML = `<label>${m}</label><input type="number" id="m${id}-${i}" min="0" step="0.01" placeholder="0" oninput="actualizarTotal(${id})">`;
+    grid.appendChild(div);
+
+    const opt = document.createElement('option');
+    opt.value = i;
+    opt.textContent = m;
+    select.appendChild(opt);
+  });
+}
+
+function actualizarTotal(id) {
+  let total = 0;
+  for (let i = 0; i < 12; i++) {
+    total += parseFloat(document.getElementById(`m${id}-${i}`).value) || 0;
+  }
+  document.getElementById('totalAnual-' + id).textContent =
+    total.toLocaleString('es-PE', { maximumFractionDigits: 2 });
+  return total;
+}
+
+function calcularFactor(id) {
+  const total = actualizarTotal(id);
+  const mesIdx = document.getElementById('mesRef-' + id).value;
+  const consumoMes = parseFloat(document.getElementById(`m${id}-${mesIdx}`).value) || 0;
+
+  if (total === 0) {
+    alert('Ingresa la energía de al menos un mes.');
+    return;
+  }
+  const factor = consumoMes / total;
+  document.getElementById('factor-' + id).value = factor.toFixed(4);
+}
+
+function calcular(id) {
+  const potencia = parseFloat(document.getElementById('potencia-' + id).value) || 0;
+  const factor = parseFloat(document.getElementById('factor-' + id).value) || 0;
+  const horas = parseFloat(document.getElementById('horas-' + id).value) || 0;
+  const dias = parseFloat(document.getElementById('dias-' + id).value) || 0;
+  const meses = parseFloat(document.getElementById('meses-' + id).value) || 0;
+  const barra = (document.getElementById('barra-' + id).value || '').trim();
+
+  const resultado = potencia * factor * horas * dias * meses;
+  resultados[id] = resultado;
+
+  const barraReport = document.getElementById('barraReport-' + id);
+  barraReport.textContent = barra ? ('Barra conectada: ' + barra) : '';
+  barraReport.style.display = barra ? 'block' : 'none';
+
+  document.getElementById('resultValue-' + id).textContent =
+    resultado.toLocaleString('es-PE', { maximumFractionDigits: 2 });
+  document.getElementById('resultBox-' + id).classList.add('show');
+
+  if (resultados[1] !== null && resultados[2] !== null) {
+    document.getElementById('cmp1').textContent = resultados[1].toLocaleString('es-PE', { maximumFractionDigits: 2 }) + ' kWh';
+    document.getElementById('cmp2').textContent = resultados[2].toLocaleString('es-PE', { maximumFractionDigits: 2 }) + ' kWh';
+    const diff = Math.abs(resultados[1] - resultados[2]);
+    document.getElementById('cmpDiff').textContent = diff.toLocaleString('es-PE', { maximumFractionDigits: 2 }) + ' kWh';
+    document.getElementById('comparisonBox').classList.add('show');
+  }
+}
+
+async function extraerFilasPDF(pdf) {
+  const filas = [];
+  for (let p = 1; p <= pdf.numPages; p++) {
+    const page = await pdf.getPage(p);
+    const content = await page.getTextContent();
+    const grupos = {};
+    content.items.forEach(it => {
+      if (!it.str || !it.str.trim()) return;
+      const y = Math.round(it.transform[5]);
+      let key = Object.keys(grupos).find(k => Math.abs(parseFloat(k) - y) <= 3);
+      if (key === undefined) { key = y; grupos[key] = []; }
+      grupos[key].push({ x: it.transform[4], str: it.str });
+    });
+    const filasPagina = Object.keys(grupos)
+      .map(Number)
+      .sort((a, b) => b - a)
+      .map(y => grupos[y].sort((a, b) => a.x - b.x).map(o => o.str).join(' ').replace(/\s+/g, ' ').trim());
+    filas.push(...filasPagina);
+  }
+  return filas;
+}
+
+// Nombre de empresa: letras/números/puntos terminando en una razón social peruana típica
+const SUFIJO_EMPRESA = /([A-ZÀ-Ý0-9][A-Za-zÀ-ÿ0-9ÑÁÉÍÓÚ&.,'\- ]{2,70}?\s+(?:S\.?\s?A\.?\s?A\.?|S\.?\s?A\.?\s?C\.?|E\.?\s?I\.?\s?R\.?\s?L\.?|S\.?\s?R\.?\s?L\.?|S\.?\s?A\.?))(?![A-Za-zÀ-ÿ])/;
+
+function extraerDatosContrato(filas) {
+  const resultado = {
+    puntoSuministro: '', ubicacion: '', tension: '', barra: '',
+    potHP: '', potHFP: '', precioPotencia: '', notaRegulacion: '',
+    precioEnergiaHP: '', precioEnergiaHFP: '',
+    generadora: '', clienteLibre: ''
+  };
+
+  const filaPS = filas.find(r => /^\d{6,9}\s+.+\d{1,3}\s+.*\d{2,3}\s*kv/i.test(r));
+  if (filaPS) {
+    const m = filaPS.match(/^(\d{6,9})\s+(.+?)\s+(\d{1,3})\s+([A-Za-zÀ-ÿ][A-Za-zÀ-ÿ\s]*\d{2,3}\s*kv)\s*$/i);
+    if (m) {
+      resultado.puntoSuministro = m[1];
+      resultado.ubicacion = m[2].trim();
+      resultado.tension = m[3];
+      resultado.barra = m[4].trim();
+    }
+  }
+  if (!resultado.puntoSuministro) {
+    const filaSoloPS = filas.find(r => /suministro/i.test(r) && /\d{6,9}/.test(r));
+    if (filaSoloPS) {
+      const m = filaSoloPS.match(/(\d{6,9})/);
+      if (m) resultado.puntoSuministro = m[1];
+    }
+  }
+  if (!resultado.barra) {
+    const filaBarra = filas.find(r => /\bbrg\b|barra de referencia|barra conectada/i.test(r));
+    if (filaBarra) {
+      const m = filaBarra.match(/([A-Za-zÀ-ÿ][A-Za-zÀ-ÿ\s]*\d{2,3}\s*kv)/i);
+      if (m) resultado.barra = m[1].trim();
+    }
+  }
+
+  const filaPot = filas.find(r => /^\d{6,9}\s+\d{1,5}\s+\d{1,5}\s*$/.test(r.trim()) && (!filaPS || r !== filaPS));
+  if (filaPot) {
+    const m = filaPot.trim().match(/^(\d{6,9})\s+(\d{1,5})\s+(\d{1,5})\s*$/);
+    if (m) {
+      resultado.potHP = m[2];
+      resultado.potHFP = m[3];
+    }
+  }
+  if (!resultado.potHP) {
+    const filaHPsola = filas.find(r => /\bhp\b/i.test(r) && /potencia/i.test(r) && /\d{1,5}/.test(r));
+    if (filaHPsola) {
+      const m = filaHPsola.match(/(\d{1,5})\s*kw/i) || filaHPsola.match(/(\d{1,5})\s*$/);
+      if (m) resultado.potHP = m[1];
+    }
+  }
+  if (!resultado.potHFP) {
+    const filaHFPsola = filas.find(r => /\bhfp\b/i.test(r) && /potencia/i.test(r) && /\d{1,5}/.test(r));
+    if (filaHFPsola) {
+      const m = filaHFPsola.match(/(\d{1,5})\s*kw/i) || filaHFPsola.match(/(\d{1,5})\s*$/);
+      if (m) resultado.potHFP = m[1];
+    }
+  }
+
+  const filaPrecioPot = filas.find(r => /potencia/i.test(r) && /(kw-?mes|s\/\.)/i.test(r) && !/contratada/i.test(r));
+  if (filaPrecioPot) {
+    const m = filaPrecioPot.match(/(TB|\d+[.,]\d+)\s*$/i) || filaPrecioPot.match(/(TB|\d+[.,]\d+)/i);
+    if (m) resultado.precioPotencia = m[1].toUpperCase() === 'TB' ? 'TB' : m[1].replace(',', '.');
+  }
+  const filaOsinergmin = filas.find(r => /osinergmin/i.test(r) && /(potencia|tarifa|regula)/i.test(r));
+  if (filaOsinergmin || resultado.precioPotencia === 'TB') {
+    resultado.notaRegulacion = 'Regulado por Osinergmin (Tarifa en Barra)';
+  }
+
+  const filaHP = filas.find(r => /energ[ií]a\s+activa\s+en\s+hp\b/i.test(r) || /^precio.*\bhp\b/i.test(r));
+  if (filaHP) {
+    const m = filaHP.match(/(\d+[.,]\d+)/);
+    if (m) resultado.precioEnergiaHP = m[1].replace(',', '.');
+  }
+
+  const filaHFP = filas.find(r => /energ[ií]a\s+activa\s+en\s+hfp\b/i.test(r) || /\bhfp\b/i.test(r));
+  if (filaHFP) {
+    const m = filaHFP.match(/(\d+[.,]\d+)/);
+    if (m) resultado.precioEnergiaHFP = m[1].replace(',', '.');
+  }
+
+  // Empresa generadora / distribuidora: busca cerca de las palabras clave típicas de estos contratos
+  const filaGenerador = filas.find(r =>
+    /(generadora|distribuidora|empresa\s+de\s+generaci[oó]n|suministrador[a]?|vendedor[a]?)/i.test(r) &&
+    SUFIJO_EMPRESA.test(r)
+  );
+  if (filaGenerador) {
+    const m = filaGenerador.match(SUFIJO_EMPRESA);
+    if (m) resultado.generadora = m[1].trim();
+  }
+
+  // Cliente libre: nombre de empresa cerca de "cliente libre" / "comprador" / "usuario libre"
+  const filaCliente = filas.find(r =>
+    /(cliente\s+libre|usuario\s+libre|comprador[a]?|el\s+cliente)/i.test(r) &&
+    SUFIJO_EMPRESA.test(r)
+  );
+  if (filaCliente) {
+    const m = filaCliente.match(SUFIJO_EMPRESA);
+    if (m) resultado.clienteLibre = m[1].trim();
+  }
+
+  return resultado;
+}
+
+async function detectarTipoDocumento(pdf) {
+  let totalTexto = 0;
+  const paginasAExaminar = Math.min(pdf.numPages, 5);
+  for (let p = 1; p <= paginasAExaminar; p++) {
+    const page = await pdf.getPage(p);
+    const content = await page.getTextContent();
+    content.items.forEach(it => { totalTexto += (it.str || '').trim().length; });
+  }
+  // Umbral bajo: si casi no hay texto seleccionable, el PDF es una imagen escaneada
+  return totalTexto > 40 ? 'digital' : 'escaneado';
+}
+
+async function paginaABase64(pdf, numPagina, escala) {
+  const page = await pdf.getPage(numPagina);
+  const viewport = page.getViewport({ scale: escala });
+  const canvas = document.createElement('canvas');
+  canvas.width = viewport.width;
+  canvas.height = viewport.height;
+  const ctx = canvas.getContext('2d');
+  await page.render({ canvasContext: ctx, viewport }).promise;
+  return canvas.toDataURL('image/jpeg', 0.55).split(',')[1];
+}
+
+function construirPromptContrato() {
+  return `Esta imagen es una página de un contrato de suministro de electricidad a un cliente libre / mercado libre de electricidad en Perú (o de su anexo de condiciones comerciales). Puede ser una página cualquiera del documento (carátula, cláusulas, anexos, tablas). Revisa toda la página, incluyendo letra pequeña y tablas, y extrae los datos que encuentres EN ESTA PÁGINA (deja vacío lo que no aparezca aquí, aunque sepas que podría estar en otra página):
+
+1. Nombre de la empresa GENERADORA o DISTRIBUIDORA (la que suministra/vende la energía).
+2. Nombre de la empresa CLIENTE LIBRE (la que compra/consume la energía).
+3. Número o Punto de Suministro.
+4. Ubicación del punto de suministro (localidad/planta).
+5. Tensión de suministro (kV).
+6. Barra de Referencia o BRG (barra conectada), con su nivel de tensión si aparece.
+7. Potencia Contratada en Horas de Punta (HP), en kW.
+8. Potencia Contratada en Horas Fuera de Punta (HFP), en kW.
+9. Precio o costo de la Energía Activa en HP (indica la cifra tal como aparece; usualmente USD/MWh o S/./kWh).
+10. Precio o costo de la Energía Activa en HFP (indica la cifra tal como aparece).
+11. Precio o costo de la Potencia (S/./kW-mes). Si en vez de un número fijo el documento dice "TB" (Tarifa en Barra) o indica que el precio lo fija/regula OSINERGMIN, anota "TB".
+12. Si esta página menciona que algún concepto (potencia, energía, peajes, etc.) es regulado, fijado o determinado por OSINERGMIN, indícalo.
+
+Responde ÚNICAMENTE con un objeto JSON válido, sin texto adicional, sin markdown ni explicaciones, con exactamente estas claves:
+{"generadora":"","clienteLibre":"","puntoSuministro":"","ubicacion":"","tension":"","barra":"","potHP":"","potHFP":"","precioEnergiaHP":"","precioEnergiaHFP":"","precioPotencia":"","notaRegulacion":""}
+Si un dato no aparece en esta página, deja el valor como cadena vacía "". En "notaRegulacion" escribe una frase corta solo si esta página menciona regulación de OSINERGMIN, si no déjalo vacío.`;
+}
+
+async function llamarProxyIA(contenido, max_tokens) {
+  // En Claude.ai esta llamada se hace directo a api.anthropic.com y la plataforma
+  // se encarga de la autenticación. Fuera de Claude.ai (por ejemplo en Netlify)
+  // eso no funciona, así que aquí llamamos a nuestra propia función serverless
+  // (netlify/functions/gemini-proxy.js), que usa la API gratuita de Gemini
+  // guardando la key de forma segura en el servidor (nunca en el navegador).
+  const ENDPOINT_IA = window.location.hostname.includes('claude.ai') || window.location.hostname.includes('claudeusercontent.com')
+    ? 'https://api.anthropic.com/v1/messages'
+    : '/.netlify/functions/gemini-proxy';
+
+  const response = await fetch(ENDPOINT_IA, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      model: 'claude-sonnet-4-6',
+      max_tokens: max_tokens || 800,
+      messages: [{ role: 'user', content: contenido }]
+    })
+  });
+
+  if (response.status === 404) {
+    throw new Error('No se encontró la función en el servidor (404). Verifica en Netlify → Functions que "gemini-proxy" aparezca desplegada, y que la carpeta netlify/functions se haya subido junto con index.html.');
+  }
+  if (response.status === 413) {
+    throw new Error('El servidor rechazó la petición por ser demasiado pesada (413).');
+  }
+  if (!response.ok) {
+    const errTxt = await response.text().catch(() => '');
+    throw new Error(`La IA respondió con error ${response.status}. ${errTxt}`);
+  }
+
+  const data = await response.json();
+
+  if (data.type === 'error' || data.error) {
+    throw new Error('Error de la API: ' + (data.error && data.error.message ? data.error.message : JSON.stringify(data)));
+  }
+
+  const textoRespuesta = (data.content || [])
+    .filter(c => c.type === 'text')
+    .map(c => c.text)
+    .join('\n');
+
+  return textoRespuesta.replace(/```json|```/g, '').trim();
+}
+
+function fusionarJSONTexto(base, textoJSON) {
+  let nuevo;
+  try {
+    nuevo = JSON.parse(textoJSON);
+  } catch (e) {
+    return base;
+  }
+  const salida = { ...base };
+  CAMPOS_CONTRATO.forEach(campo => {
+    if (!salida[campo] && nuevo[campo]) salida[campo] = nuevo[campo];
+  });
+  return salida;
+}
+
+async function extraerConIA(pdf, status, mensajeInicial) {
+  // Mandamos las páginas UNA POR UNA (peticiones livianas) en vez de todas
+  // juntas en una sola petición pesada, para no chocar con límites de tamaño
+  // del servidor. Nos detenemos apenas completamos todos los campos.
+  const maxPaginas = Math.min(pdf.numPages, 10);
+  let acumulado = {
+    puntoSuministro: '', ubicacion: '', tension: '', barra: '',
+    potHP: '', potHFP: '', precioPotencia: '', notaRegulacion: '',
+    precioEnergiaHP: '', precioEnergiaHFP: '', generadora: '', clienteLibre: ''
+  };
+
+  for (let p = 1; p <= maxPaginas; p++) {
+    status.textContent = `${mensajeInicial} Analizando visualmente la página ${p} de ${maxPaginas}...`;
+    const base64 = await paginaABase64(pdf, p, 0.9);
+
+    const contenido = [
+      { type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: base64 } },
+      { type: 'text', text: construirPromptContrato() }
+    ];
+
+    try {
+      const textoRespuesta = await llamarProxyIA(contenido, 800);
+      acumulado = fusionarJSONTexto(acumulado, textoRespuesta);
+    } catch (errPagina) {
+      console.warn(`Falló el análisis de la página ${p}:`, errPagina);
+      // Si falla la primera página, es casi seguro un problema general
+      // (servidor, clave, etc.), así que no seguimos intentando en vano.
+      if (p === 1) throw errPagina;
+    }
+
+    if (contarCamposEncontrados(acumulado) >= CAMPOS_CONTRATO.length) break;
+  }
+
+  return acumulado;
+}
+
+function fusionarDatos(base, refuerzo) {
+  // Completa los campos vacíos de "base" con lo encontrado por la IA, sin pisar
+  // datos que ya se detectaron correctamente por texto digital.
+  const salida = { ...base };
+  CAMPOS_CONTRATO.forEach(campo => {
+    if (!salida[campo] && refuerzo && refuerzo[campo]) {
+      salida[campo] = refuerzo[campo];
+    }
+  });
+  return salida;
+}
+
+function contarCamposEncontrados(obj) {
+  return CAMPOS_CONTRATO.filter(campo => obj && obj[campo]).length;
+}
+
+async function analizarPDF(id) {
+  const fileInput = document.getElementById('pdfFile-' + id);
+  const status = document.getElementById('pdfStatus-' + id);
+  const btn = document.getElementById('pdfBtn-' + id);
+
+  if (!fileInput.files || fileInput.files.length === 0) {
+    status.textContent = 'Selecciona un archivo PDF primero.';
+    return;
+  }
+  if (!window['pdfjsLib']) {
+    status.textContent = 'No se pudo cargar el lector de PDF (revisa tu conexión a internet).';
+    return;
+  }
+
+  btn.disabled = true;
+  status.textContent = 'Leyendo el PDF...';
+
+  try {
+    const file = fileInput.files[0];
+    const arrayBuffer = await file.arrayBuffer();
+    const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+
+    const tipoDoc = await detectarTipoDocumento(pdf);
+    let extraido = {
+      puntoSuministro: '', ubicacion: '', tension: '', barra: '',
+      potHP: '', potHFP: '', precioPotencia: '', notaRegulacion: '',
+      precioEnergiaHP: '', precioEnergiaHFP: '', generadora: '', clienteLibre: ''
+    };
+    let viaIA = false;
+    let errorRefuerzoDoc = null;
+
+    if (tipoDoc === 'digital') {
+      status.textContent = 'Documento con texto digital detectado. Extrayendo datos del texto...';
+      const filas = await extraerFilasPDF(pdf);
+      extraido = extraerDatosContrato(filas);
+      const encontrados = contarCamposEncontrados(extraido);
+
+      // Si la extracción por texto quedó incompleta (menos de la mitad de los
+      // campos clave), se refuerza con análisis visual por IA en vez de conformarse.
+      if (encontrados < 6) {
+        try {
+          const refuerzo = await extraerConIA(pdf, status, 'El texto del PDF estaba incompleto, reforzando el análisis con IA.');
+          extraido = fusionarDatos(extraido, refuerzo);
+          viaIA = true;
+        } catch (errIA) {
+          console.warn('Refuerzo con IA falló, se mantiene solo la extracción por texto:', errIA);
+          errorRefuerzoDoc = errIA.message;
+        }
+      }
+    } else {
+      extraido = await extraerConIA(pdf, status, 'Documento escaneado detectado.');
+      viaIA = true;
+    }
+
+    document.getElementById('pdfGenerador-' + id).value = extraido.generadora || '';
+    document.getElementById('pdfCliente-' + id).value = extraido.clienteLibre || '';
+    document.getElementById('pdfPS-' + id).value = extraido.puntoSuministro || '';
+    document.getElementById('pdfUbicacion-' + id).value = extraido.ubicacion || '';
+    document.getElementById('pdfTension-' + id).value = extraido.tension || '';
+    document.getElementById('pdfBarra-' + id).value = extraido.barra || '';
+    document.getElementById('pdfPotHP-' + id).value = extraido.potHP || '';
+    document.getElementById('pdfPotHFP-' + id).value = extraido.potHFP || '';
+    document.getElementById('pdfPrecioPot-' + id).value = extraido.precioPotencia || '';
+    document.getElementById('pdfNotaReg-' + id).value = extraido.notaRegulacion || '';
+    document.getElementById('pdfPrecioHP-' + id).value = extraido.precioEnergiaHP || '';
+    document.getElementById('pdfPrecioHFP-' + id).value = extraido.precioEnergiaHFP || '';
+    document.getElementById('pdfFields-' + id).classList.add('show');
+
+    const encontrados = contarCamposEncontrados(extraido);
+    const tipoLabel = tipoDoc === 'digital' ? 'texto digital' : 'documento escaneado';
+    const origen = viaIA ? `análisis visual con IA (${tipoLabel})` : `texto digital`;
+
+    let resumen = `Tipo de documento: ${tipoDoc === 'digital' ? 'PDF con texto digital' : 'PDF escaneado (imagen)'}.\n`;
+    resumen += `Campos detectados: ${encontrados} de ${CAMPOS_CONTRATO.length} (${origen}).\n`;
+
+    if (errorRefuerzoDoc) {
+      resumen += `\n⚠️ El refuerzo con IA falló: ${errorRefuerzoDoc}\n`;
+    }
+
+    if (encontrados > 0) {
+      resumen += 'Revisa y corrige los campos si es necesario, luego presiona "Aplicar a la calculadora".';
+    } else {
+      resumen += 'No se pudo detectar ningún dato automáticamente. Ingrésalos manualmente abajo, o sube el PDF directamente en el chat de Claude para un análisis más profundo.';
+    }
+    status.textContent = resumen;
+  } catch (err) {
+    console.error(err);
+    status.textContent = 'Error al analizar: ' + err.message + ' — Puedes subir el PDF directamente en el chat de Claude como alternativa.';
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+function aplicarPDF(id) {
+  const usar = document.getElementById('pdfUsarPot-' + id).value;
+  const potHP = document.getElementById('pdfPotHP-' + id).value;
+  const potHFP = document.getElementById('pdfPotHFP-' + id).value;
+  const barra = document.getElementById('pdfBarra-' + id).value;
+  const generador = document.getElementById('pdfGenerador-' + id).value;
+  const cliente = document.getElementById('pdfCliente-' + id).value;
+
+  const potenciaElegida = usar === 'HP' ? potHP : potHFP;
+  if (potenciaElegida) document.getElementById('potencia-' + id).value = potenciaElegida;
+
+  // La barra reportada incluye generadora/cliente cuando están disponibles, para
+  // que el reporte final identifique claramente a las partes del contrato.
+  let barraTexto = barra || '';
+  const partes = [];
+  if (generador) partes.push('Generadora/Distribuidora: ' + generador);
+  if (cliente) partes.push('Cliente libre: ' + cliente);
+  if (partes.length) {
+    barraTexto = (barraTexto ? barraTexto + ' | ' : '') + partes.join(' | ');
+  }
+  document.getElementById('barra-' + id).value = barraTexto;
+
+  document.getElementById('pdfStatus-' + id).textContent = 'Datos aplicados a la calculadora. La barra, generadora y cliente se mostrarán en el reporte al calcular.';
+}
+
+initMonths(1);
+initMonths(2);
+</script>
+</body>
+</html>
